@@ -5,7 +5,7 @@ import { DatePicker, DefaultButton, Dialog, DialogFooter, Dropdown, IDropdownOpt
 import React, { useEffect, useState } from "react";
 import { IColumnConfig } from "../types/columnconfigtype";
 import { EditControlType } from "../types/editcontroltype";
-import { DayPickerStrings, toValidDate, withDatePart, withTimePart } from "./datepickerconfig";
+import { dateTimeToISOLikeButLocal, DayPickerStrings, toValidDate, withDatePart, withTimePart } from "./datepickerconfig";
 import { GetDefault, IsValidDataType, ParseType } from "./helper";
 import PickerControl from "./pickercontrol/picker";
 import { TimePicker } from "@fluentui/react";
@@ -16,9 +16,9 @@ interface Props {
     onDialogSave?: any;
 }
 
-const ColumnUpdateDialog = (props: Props) => {
+const ColumnUpdateDialog = (props : Props) => {
     const controlClass = mergeStyleSets({
-        inputClass: {
+        inputClass:{
             display: 'block',
             width: '100%'
         },
@@ -28,7 +28,7 @@ const ColumnUpdateDialog = (props: Props) => {
     });
 
     const textFieldStyles: Partial<ITextFieldStyles> = { fieldGroup: {} };
-
+    
     const [gridColumn, setGridColumn] = useState('');
     const [inputValue, setInputValue] = useState<any>(null);
 
@@ -38,29 +38,29 @@ const ColumnUpdateDialog = (props: Props) => {
     };
 
     useEffect(() => {
-        let tmpColumnValuesObj: any = {};
+        let tmpColumnValuesObj : any = {};
         props.columnConfigurationData.filter(x => x.editable == true).forEach((item, index) => {
-            tmpColumnValuesObj[item.key] = { 'value': GetDefault(item.dataType), 'isChanged': false, 'error': null };
+            tmpColumnValuesObj[item.key] = { 'value' : GetDefault(item.dataType), 'isChanged' : false, 'error': null };
         })
         setInputValue(tmpColumnValuesObj);
     }, [props.columnConfigurationData]);
 
-    const SetObjValues = (key: string, value: any, isChanged: boolean = true, errorMessage: string | null = null): void => {
-        var inputValueTmp: any = { ...inputValue };
+    const SetObjValues = (key: string, value: any, isChanged: boolean = true, errorMessage: string | null = null) : void => {
+        var inputValueTmp : any = { ...inputValue };
         var objectKeys = Object.keys(inputValueTmp);
         objectKeys.forEach((objKey) => {
             inputValueTmp[objKey]['isChanged'] = false;
         });
-        inputValueTmp[key] = { 'value': value, 'isChanged': isChanged, 'error': errorMessage };
+        inputValueTmp[key] = { 'value' :  value, 'isChanged' : isChanged, 'error': errorMessage };
         setInputValue(inputValueTmp);
     }
 
-    const onTextUpdate = (ev: React.FormEvent<HTMLInputElement | HTMLTextAreaElement>, text: string, column: IColumnConfig): void => {
-        if (!IsValidDataType(column?.dataType, text)) {
+    const onTextUpdate = (ev: React.FormEvent<HTMLInputElement | HTMLTextAreaElement>, text: string, column : IColumnConfig): void => {
+        if(!IsValidDataType(column?.dataType, text)){
             SetObjValues((ev.target as Element).id, text, false, `Data should be of type '${column.dataType}'`)
             return;
         }
-
+        
         SetObjValues((ev.target as Element).id, ParseType(column.dataType, text));
     };
 
@@ -68,14 +68,14 @@ const ColumnUpdateDialog = (props: Props) => {
         <></>
     );
 
-    const onSelectDate = (date: Date | null | undefined, item: any): void => {
+    const onSelectDate = (date: Date | null | undefined, item : any): void => {
         SetObjValues(item.key, date);
     };
 
     const onCellDateChange = (date: Date | null | undefined, item: IColumnConfig): void => {
         const selectedDate = toValidDate(date);
         if (selectedDate) {
-            SetObjValues(item.key, withDatePart(getColumnValue(item), selectedDate));
+            SetObjValues(item.key, dateTimeToISOLikeButLocal(withDatePart(getColumnValue(item), selectedDate)));
         }
     };
 
@@ -83,24 +83,22 @@ const ColumnUpdateDialog = (props: Props) => {
         // TimePicker reports an Invalid Date for input it cannot parse; keep the current value then.
         const time = toValidDate(dateTime);
         if (time) {
-            SetObjValues(item.key, withTimePart(getColumnValue(item), time));
+            SetObjValues(item.key, dateTimeToISOLikeButLocal(withTimePart(getColumnValue(item), time)));
         }
     };
-
 
     const getColumnValue = (item: IColumnConfig) => {
         return inputValue[item.key].value;
     };
 
-
-    const onCellPickerTagListChanged = (cellPickerTagList: ITag[] | undefined, item: any): void => {
-        if (cellPickerTagList && cellPickerTagList[0] && cellPickerTagList[0].name)
+    const onCellPickerTagListChanged = (cellPickerTagList: ITag[] | undefined, item : any) : void => {
+        if(cellPickerTagList && cellPickerTagList[0] && cellPickerTagList[0].name)
             SetObjValues(item.key, cellPickerTagList[0].name);
         else
             SetObjValues(item.key, '');
     }
 
-    const onDropDownChange = (event: React.FormEvent<HTMLDivElement>, selectedDropdownItem: IDropdownOption | undefined, item: any): void => {
+    const onDropDownChange = (event: React.FormEvent<HTMLDivElement>, selectedDropdownItem: IDropdownOption | undefined, item : any): void => {
         SetObjValues(item.key, selectedDropdownItem?.text);
     }
 
@@ -109,21 +107,21 @@ const ColumnUpdateDialog = (props: Props) => {
     };
 
     const closeDialog = React.useCallback((): void => {
-        if (props.onDialogCancel) {
+        if(props.onDialogCancel){
             props.onDialogCancel();
         }
-
+        
         setInputFieldContent(undefined)
     }, []);
 
     const saveDialog = (): void => {
-        if (props.onDialogSave) {
-            var inputValueTmp: any = {};
+        if(props.onDialogSave){
+            var inputValueTmp : any = {};
             var objectKeys = Object.keys(inputValue);
             var BreakException = {};
-            try {
+            try{
                 objectKeys.forEach((objKey) => {
-                    if (inputValue[objKey]['isChanged']) {
+                    if(inputValue[objKey]['isChanged']){
                         inputValueTmp[objKey] = inputValue[objKey]['value'];
                         throw BreakException;
                     }
@@ -138,11 +136,11 @@ const ColumnUpdateDialog = (props: Props) => {
         setInputFieldContent(undefined);
     };
 
-    const createDropDownOptions = (): IDropdownOption[] => {
+    const createDropDownOptions = () : IDropdownOption[] => {
         let dropdownOptions: IDropdownOption[] = [];
         props.columnConfigurationData.forEach((item, index) => {
-            if (item.editable == true) {
-                dropdownOptions.push({ key: item.key, text: item.text });
+            if(item.editable == true){
+                dropdownOptions.push({ key: item.key, text: item.text});
             }
         });
 
@@ -151,10 +149,10 @@ const ColumnUpdateDialog = (props: Props) => {
 
     const options = createDropDownOptions();
 
-    const GetInputFieldContent = (): JSX.Element => {
+    const GetInputFieldContent = () : JSX.Element => {
         var column = props.columnConfigurationData.filter(x => x.key == gridColumn);
-        if (column.length > 0) {
-            switch (column[0].inputType) {
+        if(column.length > 0){
+            switch(column[0].inputType){
                 case EditControlType.Date:
                     return (<DatePicker
                         strings={DayPickerStrings}
@@ -162,7 +160,7 @@ const ColumnUpdateDialog = (props: Props) => {
                         ariaLabel="Select a date"
                         className={controlClass.inputClass}
                         onSelectDate={(date) => onSelectDate(date, column[0])}
-                    //value={new Date()}
+                        //value={new Date()}
                     />);
                 case EditControlType.DateTime:
                     return (
@@ -185,14 +183,14 @@ const ColumnUpdateDialog = (props: Props) => {
                         </Stack>)
                 case EditControlType.Picker:
                     return (<div>
-                        <PickerControl
+                        <PickerControl 
                             arialabel={column[0].text}
                             selectedItemsLimit={1}
                             pickerTags={column[0].pickerOptions?.pickerTags ?? []}
                             minCharLimitForSuggestions={2}
                             onTaglistChanged={(selectedItem: ITag[] | undefined) => onCellPickerTagListChanged(selectedItem, column[0])}
                             pickerDescriptionOptions={column[0].pickerOptions?.pickerDescriptionOptions}
-                        /></div>);
+                    /></div>);
                 case EditControlType.DropDown:
                     return (
                         <Dropdown
@@ -212,14 +210,14 @@ const ColumnUpdateDialog = (props: Props) => {
                         styles={textFieldStyles}
                         onChange={(ev, text) => onTextUpdate(ev, text!, column[0])}
                         value={inputValue[column[0].key].value || ''}
-                    />);
+                        />);
                 default:
                     return (
                         <TextField
                             errorMessage={inputValue[column[0].key].error}
                             className={controlClass.inputClass}
                             placeholder={`Enter '${column[0].text}'...`}
-                            onChange={(ev, text) => onTextUpdate(ev, text!, column[0])}
+                            onChange={(ev, text) => onTextUpdate(ev, text!,column[0])}
                             styles={textFieldStyles}
                             id={column[0].key}
                             value={inputValue[column[0].key].value || ''}
@@ -230,8 +228,8 @@ const ColumnUpdateDialog = (props: Props) => {
 
         return (<></>);
     }
-
-    return (
+    
+    return(
         <Dialog hidden={!inputFieldContent} onDismiss={closeDialog} closeButtonAriaLabel="Close">
             <Stack grow verticalAlign="space-between" tokens={stackTokens}>
                 <Stack.Item grow={1}>
@@ -248,10 +246,10 @@ const ColumnUpdateDialog = (props: Props) => {
                 <Stack.Item>
                     <DialogFooter className={controlClass.inputClass}>
                         <PrimaryButton
-                            // eslint-disable-next-line react/jsx-no-bind
-                            onClick={saveDialog}
-                            text="Save"
-                            disabled={(gridColumn) ? (inputValue[gridColumn].error != null && inputValue[gridColumn].error.length > 0) : false}
+                        // eslint-disable-next-line react/jsx-no-bind
+                        onClick={saveDialog}
+                        text="Save"
+                        disabled={(gridColumn) ? (inputValue[gridColumn].error != null && inputValue[gridColumn].error.length > 0) : false}
                         />
                         <DefaultButton onClick={closeDialog} text="Cancel" />
                     </DialogFooter>

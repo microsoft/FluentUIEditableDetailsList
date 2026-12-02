@@ -45,6 +45,17 @@ export function dateToISOLikeButLocal(date: any) {
     return isoLocal;
 }
 
+// Same local, zone-less convention as dateToISOLikeButLocal, with the time: YYYY-MM-DDTHH:mm:ss
+export function dateTimeToISOLikeButLocal(date: Date): string {
+    const offsetMs = date.getTimezoneOffset() * 60 * 1000;
+    return new Date(date.getTime() - offsetMs).toISOString().slice(0, 19);
+}
+
+export function formatLocalDateTime(value: any): string | null {
+    const date = toValidDate(value);
+    return date ? `${date.toDateString()} ${date.toTimeString().slice(0, 8)}` : null;
+}
+
 // Returns undefined for empty or unparseable values so pickers show their placeholder instead of 1970 / "Invalid Date".
 export function toValidDate(value: any): Date | undefined {
     if (value === null || value === undefined || value === '') {
