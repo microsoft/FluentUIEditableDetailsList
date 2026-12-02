@@ -5,7 +5,7 @@ import { DatePicker, DefaultButton, Dialog, DialogFooter, Dropdown, IDropdownOpt
 import React, { useEffect, useState } from "react";
 import { IColumnConfig } from "../types/columnconfigtype";
 import { EditControlType } from "../types/editcontroltype";
-import { DayPickerStrings } from "./datepickerconfig";
+import { DayPickerStrings, toValidDate, withDatePart, withTimePart } from "./datepickerconfig";
 import { GetDefault, IsValidDataType, ParseType } from "./helper";
 import PickerControl from "./pickercontrol/picker";
 import { TimePicker } from "@fluentui/react";
@@ -73,32 +73,18 @@ const ColumnUpdateDialog = (props: Props) => {
     };
 
     const onCellDateChange = (date: Date | null | undefined, item: IColumnConfig): void => {
-        let currentDate = getColumnValue(item);
-
-        if (currentDate === undefined || currentDate === null) {
-            currentDate = date;
-        } else if (date !== null && date !== undefined) {
-            currentDate.setFullYear(date.getFullYear());
-            currentDate.setMonth(date.getMonth());
-            currentDate.setDate(date.getDate());
+        const selectedDate = toValidDate(date);
+        if (selectedDate) {
+            SetObjValues(item.key, withDatePart(getColumnValue(item), selectedDate));
         }
-
-        SetObjValues(item.key, currentDate);
     };
 
     const onCellTimeChange = (dateTime: Date | null | undefined, item: IColumnConfig): void => {
-        let currentDate = getColumnValue(item);
-
-        if (currentDate === undefined || currentDate === null) {
-            currentDate = dateTime;
-        } else if (dateTime !== null && dateTime !== undefined) {
-            currentDate.setHours(dateTime.getHours());
-            currentDate.setMinutes(dateTime.getMinutes());
-            currentDate.setSeconds(dateTime.getSeconds());
-            currentDate.setMilliseconds(dateTime.getMilliseconds());
+        // TimePicker reports an Invalid Date for input it cannot parse; keep the current value then.
+        const time = toValidDate(dateTime);
+        if (time) {
+            SetObjValues(item.key, withTimePart(getColumnValue(item), time));
         }
-
-        SetObjValues(item.key, currentDate);
     };
 
 
@@ -185,6 +171,7 @@ const ColumnUpdateDialog = (props: Props) => {
                                 strings={DayPickerStrings}
                                 ariaLabel='Select a date...'
                                 placeholder="Select a date..."
+                                value={toValidDate(inputValue[column[0].key].value)}
                                 onSelectDate={(date) => onCellDateChange(date, column[0])}
                             />
                             <TimePicker
@@ -192,6 +179,7 @@ const ColumnUpdateDialog = (props: Props) => {
                                 placeholder="Select a time..."
                                 showSeconds={true}
                                 useHour12={false}
+                                value={toValidDate(inputValue[column[0].key].value)}
                                 onChange={(event, time: Date) => { onCellTimeChange(time, column[0]) }}
                             />
                         </Stack>)

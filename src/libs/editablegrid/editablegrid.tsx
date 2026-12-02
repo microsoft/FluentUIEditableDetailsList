@@ -25,7 +25,7 @@ import { IGridItemsType } from '../types/griditemstype';
 import { Operation } from '../types/operation';
 import { InitializeInternalGrid, InitializeInternalGridEditStructure, ResetGridRowID, ShallowCopyDefaultGridToEditGrid, ShallowCopyEditGridToDefaultGrid } from './editablegridinitialize';
 import { EditControlType } from '../types/editcontroltype';
-import { dateToISOLikeButLocal, DayPickerStrings } from './datepickerconfig';
+import { dateToISOLikeButLocal, DayPickerStrings, toValidDate, withDatePart, withTimePart } from './datepickerconfig';
 import { ExportType } from '../types/exporttype';
 import { ExportToCSVUtil, ExportToExcelUtil } from './gridexportutil';
 import { EditType } from '../types/edittype';
@@ -602,24 +602,18 @@ const EditableGrid = (props: Props) => {
     };
 
     const onCell_DT_TimeChange = (dateTime: Date | null | undefined, item1: {}, row: number, column: IColumnConfig): void => {
+        // TimePicker reports an Invalid Date for input it cannot parse; keep the current value then.
+        const time = toValidDate(dateTime);
+        if (!time) {
+            return;
+        }
+
         setGridEditState(true);
 
         let activateCellEditTmp: any[] = [];
         activateCellEdit.forEach((item, index) => {
             if (row == index) {
-                let currentDate = item.properties[column.key].value;
-
-                if (currentDate === undefined || currentDate === null) {
-                    currentDate = dateTime;
-                } else if (dateTime !== null && dateTime !== undefined) {
-                    currentDate = new Date(currentDate);
-                    currentDate.setHours(dateTime.getHours());
-                    currentDate.setMinutes(dateTime.getMinutes());
-                    currentDate.setSeconds(dateTime.getSeconds());
-                    currentDate.setMilliseconds(dateTime.getMilliseconds());
-                }
-
-                item.properties[column.key].value = currentDate.toISOString();
+                item.properties[column.key].value = withTimePart(item.properties[column.key].value, time).toISOString();
             }
 
             activateCellEditTmp.push(item);
@@ -633,23 +627,17 @@ const EditableGrid = (props: Props) => {
     }
 
     const onCell_DT_DateChange = (date: Date | null | undefined, item1: {}, row: number, column: IColumnConfig): void => {
+        const selectedDate = toValidDate(date);
+        if (!selectedDate) {
+            return;
+        }
+
         setGridEditState(true);
 
         let activateCellEditTmp: any[] = [];
         activateCellEdit.forEach((item, index) => {
             if (row == index) {
-                let currentDate = item.properties[column.key].value;
-
-                if (currentDate === undefined || currentDate === null) {
-                    currentDate = date;
-                } else if (date !== null && date !== undefined) {
-                    currentDate = new Date(currentDate);
-                    currentDate.setFullYear(date.getFullYear());
-                    currentDate.setMonth(date.getMonth());
-                    currentDate.setDate(date.getDate());
-                }
-
-                item.properties[column.key].value = currentDate.toISOString();
+                item.properties[column.key].value = withDatePart(item.properties[column.key].value, selectedDate).toISOString();
             }
 
             activateCellEditTmp.push(item);
@@ -1264,7 +1252,7 @@ const EditableGrid = (props: Props) => {
                                                     strings={DayPickerStrings}
                                                     placeholder="Select a date..."
                                                     ariaLabel={column.key}
-                                                    value={new Date(activateCellEdit[rowNum!].properties[column.key].value)}
+                                                    value={toValidDate(activateCellEdit[rowNum!].properties[column.key].value)}
                                                     onSelectDate={(date) => onCell_DT_DateChange(date, item, rowNum!, column)}
                                                 />
                                                 <TimePicker
@@ -1272,7 +1260,7 @@ const EditableGrid = (props: Props) => {
                                                     ariaLabel={column.key}
                                                     showSeconds={true}
                                                     useHour12={false}
-                                                    defaultValue={new Date(activateCellEdit[rowNum!].properties[column.key].value)}
+                                                    value={toValidDate(activateCellEdit[rowNum!].properties[column.key].value)}
                                                     onChange={(event, time: Date) => { onCell_DT_TimeChange(time, item, rowNum!, column) }}
                                                 />
                                             </div>
