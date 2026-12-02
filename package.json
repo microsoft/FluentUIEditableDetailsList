@@ -24,7 +24,7 @@
   },
   "dependencies": {
     "file-saver": "^2.0.2",
-    "xlsx": "^0.17.0"
+    "xlsx": "https://cdn.sheetjs.com/xlsx-0.20.3/xlsx-0.20.3.tgz"
   },
   "devDependencies": {
     "@babel/cli": "7.12.1",
