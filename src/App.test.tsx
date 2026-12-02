@@ -2,8 +2,8 @@ import React from 'react';
 import { render, screen } from '@testing-library/react';
 import { App } from './App';
 
-it('renders "Welcome to Your Fluent UI App"', () => {
+it('renders the editable grid example', () => {
   render(<App />);
-  const linkElement = screen.getByText(/Welcome to Your Fluent UI App/i);
-  expect(linkElement).toBeInTheDocument();
+  expect(screen.getByLabelText('Cell Edit')).toBeChecked();
+  expect(screen.getByRole('grid')).toBeInTheDocument();
 });
