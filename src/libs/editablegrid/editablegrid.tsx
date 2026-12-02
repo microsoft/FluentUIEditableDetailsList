@@ -23,7 +23,7 @@ import { IGridItemsType } from '../types/griditemstype';
 import { Operation } from '../types/operation';
 import { InitializeInternalGrid, InitializeInternalGridEditStructure, ResetGridRowID, ShallowCopyDefaultGridToEditGrid, ShallowCopyEditGridToDefaultGrid } from './editablegridinitialize';
 import { EditControlType } from '../types/editcontroltype';
-import { dateToISOLikeButLocal, DayPickerStrings } from './datepickerconfig';
+import { dateTimeToISOLikeButLocal, dateToISOLikeButLocal, DayPickerStrings, formatLocalDateTime, toValidDate, withDatePart, withTimePart } from './datepickerconfig';
 import { ExportType } from '../types/exporttype';
 import { ExportToCSVUtil, ExportToExcelUtil } from './gridexportutil';
 import { EditType } from '../types/edittype';
@@ -42,6 +42,7 @@ import AddRowPanel from './addrowpanel';
 import { Props } from '../types/editabledetailslistprops';
 import SearchableDropdown from './searchabledropdown/searchabledropdown';
 import PickerControl from './pickercontrol/picker';
+import { TimePicker } from '@fluentui/react';
 
 interface SortOptions {
     key: string;
@@ -599,6 +600,55 @@ const EditableGrid = (props: Props) => {
         setActivateCellEdit(activateCellEditTmp);
     };
 
+    const onCell_DT_TimeChange = (dateTime: Date | null | undefined, item1: {}, row: number, column: IColumnConfig): void => {
+        // TimePicker reports an Invalid Date for input it cannot parse; keep the current value then.
+        const time = toValidDate(dateTime);
+        if (!time) {
+            return;
+        }
+
+        setGridEditState(true);
+
+        let activateCellEditTmp: any[] = [];
+        activateCellEdit.forEach((item, index) => {
+            if (row == index) {
+                item.properties[column.key].value = dateTimeToISOLikeButLocal(withTimePart(item.properties[column.key].value, time));
+            }
+
+            activateCellEditTmp.push(item);
+        });
+
+        if (column.onChange) {
+            HandleColumnOnChange(activateCellEditTmp, row, column);
+        }
+
+        setActivateCellEdit(activateCellEditTmp);
+    }
+
+    const onCell_DT_DateChange = (date: Date | null | undefined, item1: {}, row: number, column: IColumnConfig): void => {
+        const selectedDate = toValidDate(date);
+        if (!selectedDate) {
+            return;
+        }
+
+        setGridEditState(true);
+
+        let activateCellEditTmp: any[] = [];
+        activateCellEdit.forEach((item, index) => {
+            if (row == index) {
+                item.properties[column.key].value = dateTimeToISOLikeButLocal(withDatePart(item.properties[column.key].value, selectedDate));
+            }
+
+            activateCellEditTmp.push(item);
+        });
+
+        if (column.onChange) {
+            HandleColumnOnChange(activateCellEditTmp, row, column);
+        }
+
+        setActivateCellEdit(activateCellEditTmp);
+    };
+
     const onCellPickerTagListChanged = (cellPickerTagList: ITag[] | undefined, row : number, column : IColumnConfig) : void => {
         setGridEditState(true);
 
@@ -751,7 +801,7 @@ const EditableGrid = (props: Props) => {
         var objectKeys = Object.keys(baseRow);
         var targetRow = activateCellEditTmp.filter(x => x.properties['_grid_row_id_'].value == rowNum)[0];
         objectKeys.forEach((objKey) => {
-            if([objKey != '_grid_row_id_']){
+            if (objKey != '_grid_row_id_') {
                 targetRow['properties'][objKey]['value'] = baseRow[objKey];
             }
         });
@@ -1174,6 +1224,50 @@ const EditableGrid = (props: Props) => {
                                     onDoubleClick = {() => !activateCellEdit[rowNum!].isActivated ? onDoubleClickEvent(column.key, rowNum!, false) : null}
                                 />)
                                 }</span>
+                            break;
+                        case EditControlType.DateTime:
+                            return <span>{
+                                (ShouldRenderSpan())
+                                    ?
+                                    (column?.hoverComponentOptions?.enable ?
+                                        (<HoverCard
+                                            type={HoverCardType.plain}
+                                            plainCardProps={{
+                                                onRenderPlainCard: () => onRenderPlainCard(column, rowNum!, item),
+                                            }}
+                                            instantOpenOnClick
+                                        >
+                                            {RenderDateTimeSpan(props, index, rowNum, column, item, EditCellValue)}
+                                        </HoverCard>)
+                                        :
+                                        (RenderDateTimeSpan(props, index, rowNum, column, item, EditCellValue))
+                                    )
+                                    :
+                                    (<>
+                                        <Stack tokens={{ childrenGap: 8 }} horizontal>
+                                            <div>
+                                                <DatePicker
+                                                    strings={DayPickerStrings}
+                                                    placeholder="Select a date..."
+                                                    ariaLabel={column.key}
+                                                    value={toValidDate(activateCellEdit[rowNum!].properties[column.key].value)}
+                                                    onSelectDate={(date) => onCell_DT_DateChange(date, item, rowNum!, column)}
+                                                />
+                                                <TimePicker
+                                                    placeholder="Select a time..."
+                                                    ariaLabel={column.key}
+                                                    showSeconds={true}
+                                                    useHour12={false}
+                                                    value={toValidDate(activateCellEdit[rowNum!].properties[column.key].value)}
+                                                    onChange={(event, time: Date) => { onCell_DT_TimeChange(time, item, rowNum!, column) }}
+                                                />
+                                            </div>
+                                            <div style={{ display: 'flex', alignItems: 'center' }}>
+                                                <IconButton iconProps={{ iconName: 'CheckMark' }} title="Save" ariaLabel="Save" disabled={false} onClick={() => { if (!activateCellEdit[rowNum!].isActivated) { onDoubleClickEvent(column.key, rowNum!, false) } }} />
+                                            </div>
+                                        </Stack>
+                                    </>)
+                            }</span>
                             break;
                         case EditControlType.DropDown:
                             return <span className={'row-' + rowNum! + '-col-' + index}>{
@@ -1695,6 +1789,17 @@ const EditableGrid = (props: Props) => {
     
     const RenderDropdownSpan = (props: Props, index: number, rowNum: number, column: IColumnConfig, item: any, EditCellValue: (key: string, rowNum: number, activateCurrentCell: boolean) => void): React.ReactNode => {
         return RenderSpan(props, index, rowNum, column, item, HandleCellOnClick, EditCellValue, HandleCellOnDoubleClick);
+    }
+
+    const RenderDateTimeSpan = (props: Props, index: number, rowNum: number, column: IColumnConfig, item: any, EditCellValue: (key: string, rowNum: number, activateCurrentCell: boolean) => void): React.ReactNode => {
+        return <span
+            id={`id-${props.id}-col-${index}-row-${rowNum}`}
+            className={GetDynamicSpanStyles(column, item[column.key])}
+            onClick={HandleCellOnClick(props, column, EditCellValue, rowNum)}
+            onDoubleClick={HandleCellOnDoubleClick(props, column, EditCellValue, rowNum)}
+        >
+            {item ? formatLocalDateTime(item[column.key]) : null}
+        </span>;
     }
     
     const RenderDateSpan = (props: Props, index: number, rowNum: number, column: IColumnConfig, item: any, EditCellValue: (key: string, rowNum: number, activateCurrentCell: boolean) => void): React.ReactNode => {
