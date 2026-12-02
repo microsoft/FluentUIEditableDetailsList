@@ -13,7 +13,7 @@ const CellHoverComponent: FC<ICellHoverProps> = (props) => {
             <ScrollablePane style={{ margin: '10px' }} scrollbarVisibility={ScrollbarVisibility.auto} id="griddataid">
                 <h2 style={{color:'green'}}>Custom Hover Component</h2>
                 <h6>Row Number: <span style={{ color:'blue' }}>{props.rowNum}</span></h6>
-                <h6>Column: <span style={{ color:'blue' }}>{props.column.name}</span></h6>
+                <h6>Column: <span style={{ color:'blue' }}>{props.column?.name}</span></h6>
                 <h6>ID: <span style={{ color:'blue' }}>{props.rowData['id']}</span></h6>
                 <h6>Name: <span style={{ color:'blue' }}>{props.rowData['name']}</span></h6>
                 <h6>Age: <span style={{ color:'blue' }}>{props.rowData['age']}</span></h6>

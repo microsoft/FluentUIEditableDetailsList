@@ -5,11 +5,12 @@ import { DatePicker, divProperties, Dropdown, IDropdownOption, IStackStyles, ISt
 import React, { useEffect, useState } from "react";
 import { IColumnConfig } from "../types/columnconfigtype";
 import { EditControlType } from "../types/editcontroltype";
-import { DayPickerStrings } from "./datepickerconfig";
+import { dateTimeToISOLikeButLocal, DayPickerStrings, toValidDate, withDatePart, withTimePart } from "./datepickerconfig";
 import { controlClass, horizontalGapStackTokens, stackStyles, textFieldStyles, verticalGapStackTokens } from "./editablegridstyles";
 import { GetDefault, IsValidDataType, ParseType } from "./helper";
 import PickerControl from "./pickercontrol/picker";
 import SearchableDropdown from "./searchabledropdown/searchabledropdown";
+import { TimePicker } from "@fluentui/react";
 
 interface Props {
     onChange: any;
@@ -60,6 +61,25 @@ const EditPanel = (props: Props) => {
         SetObjValues(item.key, date);
     };
 
+    const onCellDateTimeDateChange = (date: Date | null | undefined, item: IColumnConfig): void => {
+        const selectedDate = toValidDate(date);
+        if (selectedDate) {
+            SetObjValues(item.key, dateTimeToISOLikeButLocal(withDatePart(getColumnValue(item), selectedDate)));
+        }
+    };
+
+    const onCellTimeChange = (dateTime: Date | null | undefined, item: IColumnConfig): void => {
+        // TimePicker reports an Invalid Date for input it cannot parse; keep the current value then.
+        const time = toValidDate(dateTime);
+        if (time) {
+            SetObjValues(item.key, dateTimeToISOLikeButLocal(withTimePart(getColumnValue(item), time)));
+        }
+    };
+
+    const getColumnValue = (item: IColumnConfig) => {
+        return columnValuesObj[item.key].value;
+    };
+
     const onCellPickerTagListChanged = (cellPickerTagList: ITag[] | undefined, item : any) : void => {
         if(cellPickerTagList && cellPickerTagList[0] && cellPickerTagList[0].name)
             SetObjValues(item.key, cellPickerTagList[0].name);
@@ -81,6 +101,27 @@ const EditPanel = (props: Props) => {
                         //value={props != null && props.panelValues != null ? new Date(props.panelValues[item.key]) : new Date()}
                         value={new Date()}
                     />);
+                    break;
+                case EditControlType.DateTime:
+                    tmpRenderObj.push(
+                        <Stack tokens={{ childrenGap: 8 }}>
+                            <DatePicker
+                                label={item.text}
+                                strings={DayPickerStrings}
+                                ariaLabel='Select a date...'
+                                placeholder="Select a date..."
+                                value={toValidDate(columnValuesObj[item.key].value)}
+                                onSelectDate={(date) => onCellDateTimeDateChange(date, item)}
+                            />
+                            <TimePicker
+                                ariaLabel='Select a time...'
+                                placeholder="Select a time..."
+                                showSeconds={true}
+                                useHour12={false}
+                                value={toValidDate(columnValuesObj[item.key].value)}
+                                onChange={(event, time: Date) => { onCellTimeChange(time, item) }}
+                            />
+                        </Stack>);
                     break;
                 case EditControlType.Picker:
                     tmpRenderObj.push(<div>

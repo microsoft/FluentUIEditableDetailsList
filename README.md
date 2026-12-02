@@ -27,6 +27,7 @@ Some of the features of the Editable Grid are:-
 >- Length Validations during edit
 >- Type Validations during edit
 >- Rule-Based Cell Styling
+>- Option to always show the row selection checkbox (not only on hover/selection)
 >- In-built support for controls like TextField, Multiline-Textfield, Picker, Dropdown, Calendar 
 >- The component is completely Accessible
 
@@ -323,6 +324,23 @@ This starts the project on port 3000 and you are ready to play around with the E
     };
 
     export default Consumer;
+
+## Always Show the Row Selection Checkbox
+By default, the selection checkbox of a row is only visible while the row is hovered, or once at least one row is selected.
+
+To keep the checkbox visible on every row at all times, pass the `checkboxVisibility` prop of the FluentUI DetailsList to the `EditableGrid`:
+
+    import { CheckboxVisibility, SelectionMode } from '@fluentui/react';
+
+    <EditableGrid
+        id={1}
+        columns={columns}
+        items={items}
+        selectionMode={SelectionMode.multiple}
+        checkboxVisibility={CheckboxVisibility.always}
+    />
+
+Leaving the prop out (or passing `CheckboxVisibility.onHover`) keeps the default behavior.
 
 ## Contributing
 

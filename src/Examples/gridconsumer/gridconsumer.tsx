@@ -1,7 +1,7 @@
 // Copyright (c) Microsoft Corporation.
 // Licensed under the MIT License.
 
-import { Checkbox, DefaultButton, DetailsList, DetailsListLayoutMode, DirectionalHint, Fabric, FontIcon, IButtonProps, IStackTokens, Link, mergeStyles, mergeStyleSets, SelectionMode, Stack, TeachingBubble, TextField } from 'office-ui-fabric-react';
+import { Checkbox, CheckboxVisibility, DefaultButton, DetailsList, DetailsListLayoutMode, DirectionalHint, Fabric, FontIcon, IButtonProps, IStackTokens, Link, mergeStyles, mergeStyleSets, SelectionMode, Stack, TeachingBubble, TextField } from 'office-ui-fabric-react';
 import * as React from 'react';
 import { useState } from 'react';
 import EditableGrid from '../../libs/editablegrid/editablegrid';
@@ -35,6 +35,7 @@ interface GridConfigOptions {
     enableGridReset: boolean;
     enableColumnFilters: boolean;
     enableDefaultEditMode: boolean;
+    alwaysShowRowCheckbox: boolean;
 }
 
 const Consumer = () => {
@@ -61,7 +62,8 @@ const Consumer = () => {
         enableSave: true,
         enableGridReset: true,
         enableColumnFilters: true,
-        enableDefaultEditMode: false
+        enableDefaultEditMode: false,
+        alwaysShowRowCheckbox: false
     });
 
     const RowSize = 5;
@@ -156,6 +158,7 @@ const Consumer = () => {
                 designation: 'Designation' + GetRandomInt(1, 15),
                 salary: GetRandomInt(35000, 75000),
                 dateofjoining: '2010-10-10T14:57:10',
+                lasteupdatetime: '2010-10-10T14:57:11',
                 payrolltype: randomInt % 3 == 0 ? 'Weekly' : randomInt % 3 == 1 ? 'Bi-Weekly' : 'Monthly',
                 employmenttype: 'Employment Type' + GetRandomInt(1,12),
                 employeelink: 'Link'
@@ -297,6 +300,9 @@ const Consumer = () => {
                     <Stack.Item className={classNames.checkbox}>
                         <Checkbox id={"enableDefaultEditMode"} label="Default Edit Mode" onChange={onCheckboxChange} checked={gridConfigOptions.enableDefaultEditMode} />
                     </Stack.Item>
+                    <Stack.Item className={classNames.checkbox}>
+                        <Checkbox id={"alwaysShowRowCheckbox"} label="Always Show Row Checkbox" onChange={onCheckboxChange} checked={gridConfigOptions.alwaysShowRowCheckbox} />
+                    </Stack.Item>
                 </Stack>
             </fieldset>
             <div className={classNames.controlWrapper}>
@@ -318,6 +324,7 @@ const Consumer = () => {
                 columns={attachGridValueChangeCallbacks(GridColumnConfig)}
                 layoutMode={DetailsListLayoutMode.justified}
                 selectionMode={SelectionMode.multiple}
+                checkboxVisibility={gridConfigOptions.alwaysShowRowCheckbox ? CheckboxVisibility.always : CheckboxVisibility.onHover}
                 enableRowEdit={gridConfigOptions.enableRowEdit}
                 enableRowEditCancel={gridConfigOptions.enableRowEditCancel}
                 enableBulkEdit={gridConfigOptions.enableBulkEdit}
