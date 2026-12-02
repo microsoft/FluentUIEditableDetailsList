@@ -1,37 +1,59 @@
-name: CI
+name: "CI"
 
 on:
   push:
-    branches: [main]
+    branches: [ main ]
   pull_request:
-    branches: [main]
+    branches: [ main ]
+
+permissions:
+  contents: read
 
 jobs:
-  build:
-    runs-on: ubuntu-latest
+  build-and-test:
+    name: ${{ matrix.name }}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
+
     strategy:
+      fail-fast: false
       matrix:
-        node-version: [16, 18, 20]
+        include:
+          - name: Build and test
+            os: windows-latest
+          # The package is published from Linux (see publish.yml).
+          - name: Build and test (Linux)
+            os: ubuntu-latest
 
     steps:
-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+    - name: Checkout repository
+      uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      with:
+        persist-credentials: false
 
-      - name: Use Node.js ${{ matrix.node-version }}
-        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
-        with:
-          node-version: ${{ matrix.node-version }}
+    - name: Set up Node.js
+      uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+      with:
+        node-version: 24
+        cache: npm
 
-      - name: Install dependencies
-        run: npm install --ignore-scripts
+    # --ignore-scripts skips the "prepare" build (run explicitly below) and the
+    # node-sass native compile, which fails on current Node.js and is not needed.
+    - name: Install dependencies
+      run: npm ci --ignore-scripts
 
-      - name: Build library
-        run: npm run build
+    - name: Build library
+      run: npm run build
 
-      - name: Verify dist output
-        run: |
-          test -f dist/index.js || (echo "dist/index.js not found" && exit 1)
-          test -f dist/index.d.ts || (echo "dist/index.d.ts not found" && exit 1)
-          echo "✅ dist/ output verified"
+    - name: Verify dist output
+      shell: bash
+      run: |
+        test -f dist/index.js || (echo "dist/index.js not found" && exit 1)
+        test -f dist/index.d.ts || (echo "dist/index.d.ts not found" && exit 1)
 
-      - name: Check package contents
-        run: npm pack --dry-run
+    - name: Check package contents
+      run: npm pack --dry-run --ignore-scripts
+
+    # GitHub Actions sets CI=true, so react-scripts runs the tests once instead of watching.
+    - name: Run tests
+      run: npm test

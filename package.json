@@ -33,7 +33,7 @@
   "dependencies": {
     "@uifabric/react-hooks": "^7.0.0",
     "file-saver": "^2.0.2",
-    "xlsx": "^0.17.0"
+    "xlsx": "https://cdn.sheetjs.com/xlsx-0.20.3/xlsx-0.20.3.tgz"
   },
   "devDependencies": {
     "@babel/cli": "7.12.1",
@@ -95,6 +95,11 @@
       "**/stories.js",
       "**/*.stories.js"
     ]
+  },
+  "jest": {
+    "moduleNameMapper": {
+      "^office-ui-fabric-react/lib/(.*)$": "office-ui-fabric-react/lib-commonjs/$1"
+    }
   },
   "eslintConfig": {
     "extends": [
