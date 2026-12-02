@@ -84,6 +84,11 @@
       "**/*.stories.js"
     ]
   },
+  "jest": {
+    "moduleNameMapper": {
+      "^office-ui-fabric-react/lib/(.*)$": "office-ui-fabric-react/lib-commonjs/$1"
+    }
+  },
   "eslintConfig": {
     "extends": [
       "react-app",
