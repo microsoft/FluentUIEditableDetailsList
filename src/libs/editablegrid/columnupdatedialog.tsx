@@ -5,9 +5,10 @@ import { DatePicker, DefaultButton, Dialog, DialogFooter, Dropdown, IDropdownOpt
 import React, { useEffect, useState } from "react";
 import { IColumnConfig } from "../types/columnconfigtype";
 import { EditControlType } from "../types/editcontroltype";
-import { DayPickerStrings } from "./datepickerconfig";
+import { dateTimeToISOLikeButLocal, DayPickerStrings, toValidDate, withDatePart, withTimePart } from "./datepickerconfig";
 import { GetDefault, IsValidDataType, ParseType } from "./helper";
 import PickerControl from "./pickercontrol/picker";
+import { TimePicker } from "@fluentui/react";
 
 interface Props {
     columnConfigurationData: IColumnConfig[];
@@ -69,6 +70,25 @@ const ColumnUpdateDialog = (props : Props) => {
 
     const onSelectDate = (date: Date | null | undefined, item : any): void => {
         SetObjValues(item.key, date);
+    };
+
+    const onCellDateChange = (date: Date | null | undefined, item: IColumnConfig): void => {
+        const selectedDate = toValidDate(date);
+        if (selectedDate) {
+            SetObjValues(item.key, dateTimeToISOLikeButLocal(withDatePart(getColumnValue(item), selectedDate)));
+        }
+    };
+
+    const onCellTimeChange = (dateTime: Date | null | undefined, item: IColumnConfig): void => {
+        // TimePicker reports an Invalid Date for input it cannot parse; keep the current value then.
+        const time = toValidDate(dateTime);
+        if (time) {
+            SetObjValues(item.key, dateTimeToISOLikeButLocal(withTimePart(getColumnValue(item), time)));
+        }
+    };
+
+    const getColumnValue = (item: IColumnConfig) => {
+        return inputValue[item.key].value;
     };
 
     const onCellPickerTagListChanged = (cellPickerTagList: ITag[] | undefined, item : any) : void => {
@@ -142,6 +162,25 @@ const ColumnUpdateDialog = (props : Props) => {
                         onSelectDate={(date) => onSelectDate(date, column[0])}
                         //value={new Date()}
                     />);
+                case EditControlType.DateTime:
+                    return (
+                        <Stack tokens={{ childrenGap: 8 }}>
+                            <DatePicker
+                                strings={DayPickerStrings}
+                                ariaLabel='Select a date...'
+                                placeholder="Select a date..."
+                                value={toValidDate(inputValue[column[0].key].value)}
+                                onSelectDate={(date) => onCellDateChange(date, column[0])}
+                            />
+                            <TimePicker
+                                ariaLabel='Select a time...'
+                                placeholder="Select a time..."
+                                showSeconds={true}
+                                useHour12={false}
+                                value={toValidDate(inputValue[column[0].key].value)}
+                                onChange={(event, time: Date) => { onCellTimeChange(time, column[0]) }}
+                            />
+                        </Stack>)
                 case EditControlType.Picker:
                     return (<div>
                         <PickerControl 

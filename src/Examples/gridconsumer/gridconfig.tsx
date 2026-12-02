@@ -121,12 +121,25 @@ export const GridColumnConfig : IColumnConfig[] =
         text: 'Date of Joining',
         editable: true,
         dataType: 'date',
+        minWidth: 200,
+        maxWidth: 200,
+        isResizable: true,
+        includeColumnInExport: true,
+        includeColumnInSearch: true,
+        inputType: EditControlType.Date
+    },
+    {
+        key: 'lasteupdatetime',
+        name: 'Update Date & Time',
+        text: 'Update Date & Time',
+        editable: true,
+        dataType: 'date',
         minWidth: 150,
         maxWidth: 150,
         isResizable: true,
         includeColumnInExport: true,
         includeColumnInSearch: true,
-        inputType: EditControlType.Date
+        inputType: EditControlType.DateTime
     },
     {
         key: 'payrolltype',
@@ -212,6 +225,7 @@ export interface GridItemsType {
     designation: string;
     salary: number;
     dateofjoining: string;
+    lasteupdatetime: string;
     payrolltype: string;
     employmenttype: string;
     employeelink: string;

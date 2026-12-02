@@ -27,6 +27,7 @@ Some of the features of the Editable Grid are:-
 >- Length Validations during edit
 >- Type Validations during edit
 >- Rule-Based Cell Styling
+>- Option to always show the row selection checkbox (not only on hover/selection)
 >- In-built support for controls like TextField, Multiline-Textfield, Picker, Dropdown, Calendar 
 >- The component is completely Accessible
 
@@ -43,11 +44,11 @@ Some of the features of the Editable Grid are:-
 This starts the project on port 3000 and you are ready to play around with the Editable DetailsList
 
 ## NPM Install
-    npm i @microsoft/fluentui-editable-grid
+The grid is built on React 17 and uses both `office-ui-fabric-react` 7 and `@fluentui/react` 8, which your app must also have installed (they are peer dependencies). Install everything in one command:
 
-The grid is built on React 17 and `office-ui-fabric-react` 7, which your app must also have installed (they are peer dependencies):
+    npm i @microsoft/fluentui-editable-grid react@17 react-dom@17 office-ui-fabric-react@7 @fluentui/react@8 @types/react@17 @types/react-dom@17
 
-    npm i react@17 react-dom@17 office-ui-fabric-react@7
+The two `@types` packages are needed even in a JavaScript project. Without them npm picks the React 19 typings, which `office-ui-fabric-react` 7 rejects, and the install fails with a dependency conflict.
 
 > Earlier releases were published under the unscoped name `fluentui-editable-grid`.
 
@@ -329,6 +330,23 @@ The grid is built on React 17 and `office-ui-fabric-react` 7, which your app mus
     };
 
     export default Consumer;
+
+## Always Show the Row Selection Checkbox
+By default, the selection checkbox of a row is only visible while the row is hovered, or once at least one row is selected.
+
+To keep the checkbox visible on every row at all times, pass the `checkboxVisibility` prop of the FluentUI DetailsList to the `EditableGrid`:
+
+    import { CheckboxVisibility, SelectionMode } from '@fluentui/react';
+
+    <EditableGrid
+        id={1}
+        columns={columns}
+        items={items}
+        selectionMode={SelectionMode.multiple}
+        checkboxVisibility={CheckboxVisibility.always}
+    />
+
+Leaving the prop out (or passing `CheckboxVisibility.onHover`) keeps the default behavior.
 
 ## Contributing
 
