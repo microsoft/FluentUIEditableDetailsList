@@ -25,12 +25,12 @@
   ],
   "bugs": "https://github.com/microsoft/FluentUIEditableDetailsList/issues",
   "peerDependencies": {
-    "@fluentui/react": "^8.0.0",
     "office-ui-fabric-react": "^7.0.0",
-    "react": "^17.0.0 || ^18.0.0 || ^19.0.0",
-    "react-dom": "^17.0.0 || ^18.0.0 || ^19.0.0"
+    "react": "^17.0.0",
+    "react-dom": "^17.0.0"
   },
   "dependencies": {
+    "@uifabric/react-hooks": "^7.0.0",
     "file-saver": "^2.0.2",
     "xlsx": "^0.17.0"
   },
@@ -41,6 +41,7 @@
     "@babel/preset-env": "^7.14.9",
     "@babel/preset-react": "^7.14.5",
     "@babel/preset-stage-0": "^7.8.3",
+    "@babel/preset-typescript": "^7.14.5",
     "@fluentui/react": "^8.26.0",
     "@fluentui/react-hooks": "^8.3.4",
     "@testing-library/jest-dom": "^5.14.1",

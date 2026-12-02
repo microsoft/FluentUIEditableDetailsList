@@ -43,11 +43,17 @@ Some of the features of the Editable Grid are:-
 This starts the project on port 3000 and you are ready to play around with the Editable DetailsList
 
 ## NPM Install
-    npm i fluentui-editable-grid
+    npm i @microsoft/fluentui-editable-grid
+
+The grid is built on React 17 and `office-ui-fabric-react` 7, which your app must also have installed (they are peer dependencies):
+
+    npm i react@17 react-dom@17 office-ui-fabric-react@7
+
+> Earlier releases were published under the unscoped name `fluentui-editable-grid`.
 
 ## Usage
     import { DetailsListLayoutMode, mergeStyles, mergeStyleSets, SelectionMode, TextField } from '@fluentui/react';
-    import { EditableGrid, EditControlType, IColumnConfig, EventEmitter, EventType, NumberAndDateOperators } from 'fluentui-editable-grid';
+    import { EditableGrid, EditControlType, IColumnConfig, EventEmitter, EventType, NumberAndDateOperators } from '@microsoft/fluentui-editable-grid';
     import { Fabric } from 'office-ui-fabric-react';
     import * as React from 'react';
     import { useState } from 'react';
