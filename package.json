@@ -19,7 +19,7 @@
   "peerDependencies": {
     "react": "^17.0.0",
     "react-dom": "^17.0.0",
-    "@fluentui/react": "^8.0.0",
+    "@fluentui/react": "^8.108.2",
     "office-ui-fabric-react": "^7.0.0"
   },
   "dependencies": {
@@ -33,7 +33,7 @@
     "@babel/preset-env": "^7.14.9",
     "@babel/preset-react": "^7.14.5",
     "@babel/preset-stage-0": "^7.8.3",
-    "@fluentui/react": "^8.26.0",
+    "@fluentui/react": "^8.125.11",
     "@fluentui/react-hooks": "^8.3.4",
     "@testing-library/jest-dom": "^5.14.1",
     "@testing-library/react": "^11.2.7",
@@ -45,7 +45,7 @@
     "@types/react-dom": "^17.0.9",
     "cpx": "^1.5.0",
     "immer": ">=9.0.6",
-    "just-scripts": "^0.27.0",
+    "just-scripts": "^2.6.2",
     "just-stack-react": "^1.0.0",
     "marked": ">=4.0.10",
     "nth-check": ">=2.0.1",
