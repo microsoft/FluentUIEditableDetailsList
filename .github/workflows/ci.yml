@@ -21,7 +21,7 @@ jobs:
         include:
           - name: Build and test
             os: windows-latest
-          # The package is published from Linux (see publish.yml).
+          # The build scripts are cross-platform, so check them outside Windows too.
           - name: Build and test (Linux)
             os: ubuntu-latest
 
