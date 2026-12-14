@@ -11,10 +11,19 @@ permissions:
 
 jobs:
   build-and-test:
-    name: Build and test
-    # The build scripts in package.json use Windows-only shell commands.
-    runs-on: windows-latest
+    name: ${{ matrix.name }}
+    runs-on: ${{ matrix.os }}
     timeout-minutes: 30
+
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: Build and test
+            os: windows-latest
+          # The build scripts are cross-platform, so check them outside Windows too.
+          - name: Build and test (Linux)
+            os: ubuntu-latest
 
     steps:
     - name: Checkout repository
@@ -35,6 +44,15 @@ jobs:
 
     - name: Build library
       run: npm run build
+
+    - name: Verify dist output
+      shell: bash
+      run: |
+        test -f dist/index.js || (echo "dist/index.js not found" && exit 1)
+        test -f dist/index.d.ts || (echo "dist/index.d.ts not found" && exit 1)
+
+    - name: Check package contents
+      run: npm pack --dry-run --ignore-scripts
 
     # GitHub Actions sets CI=true, so react-scripts runs the tests once instead of watching.
     - name: Run tests
